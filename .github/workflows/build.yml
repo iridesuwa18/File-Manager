@@ -1,0 +1,39 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Arrange flat files into the Android project layout
+        run: |
+          mkdir -p app/src/main/java/com/isaac/filemanager
+          mkdir -p app/src/main/res/xml
+          mv app-build.gradle app/build.gradle
+          mv AndroidManifest.xml app/src/main/AndroidManifest.xml
+          mv MainActivity.kt app/src/main/java/com/isaac/filemanager/MainActivity.kt
+          mv file_paths.xml app/src/main/res/xml/file_paths.xml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FileManager-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
